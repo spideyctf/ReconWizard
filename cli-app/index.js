@@ -16,8 +16,7 @@ import { writeFileSync } from 'fs';
 import { 
   querySubdomainsFromCrtSh, 
   queryShodan, 
-  queryVirusTotal, 
-  queryHaveIBeenPwned 
+  queryVirusTotal
 } from './osint-services.js';
 import { ZAPScanner } from './zap-scanner.js';
 
@@ -314,76 +313,6 @@ program
     }
   });
 
-// HaveIBeenPwned Command
-program
-  .command('hibp <email>')
-  .description('Check email for data breaches using HaveIBeenPwned')
-  .option('-o, --output <file>', 'Save results to JSON file')
-  .action(async (email, options) => {
-    const apiKey = process.env.HIBP_API_KEY;
-    
-    const spinner = ora(`Checking ${chalk.cyan(email)} for breaches...`).start();
-    
-    try {
-      const result = await queryHaveIBeenPwned(email, apiKey);
-      spinner.stop();
-
-      if (!result.success) {
-        console.log(chalk.red(`\n✗ Query failed: ${result.error}\n`));
-        return;
-      }
-
-      if (result.breached) {
-        console.log(boxen(
-          chalk.bold.red('⚠  BREACH DETECTED!\n\n') +
-          `Email: ${chalk.cyan(email)}\n` +
-          `Breaches Found: ${chalk.red(result.count)}\n`,
-          { padding: 1, margin: 1, borderStyle: 'round', borderColor: 'red' }
-        ));
-
-        // Display breaches table
-        const table = new Table({
-          head: [
-            chalk.cyan('Name'),
-            chalk.cyan('Date'),
-            chalk.cyan('Affected Accounts'),
-            chalk.cyan('Data Classes')
-          ],
-          style: { head: [], border: [] },
-          colWidths: [20, 12, 18, 40]
-        });
-
-        result.breaches.forEach(breach => {
-          table.push([
-            breach.name,
-            breach.breach_date,
-            breach.pwn_count ? breach.pwn_count.toLocaleString() : 'Unknown',
-            breach.data_classes.slice(0, 3).join(', ')
-          ]);
-        });
-
-        console.log(table.toString());
-      } else {
-        console.log(boxen(
-          chalk.bold.green('✓ No Breaches Found\n\n') +
-          `Email: ${chalk.cyan(email)}\n` +
-          `Status: ${chalk.green('Safe')}`,
-          { padding: 1, margin: 1, borderStyle: 'round', borderColor: 'green' }
-        ));
-      }
-
-      // Save to file if requested
-      if (options.output) {
-        writeFileSync(options.output, JSON.stringify(result, null, 2));
-        console.log(chalk.green(`\n✓ Results saved to ${options.output}\n`));
-      }
-
-    } catch (error) {
-      spinner.stop();
-      console.log(chalk.red(`\n✗ Error: ${error.message}\n`));
-    }
-  });
-
 // ============================================
 // ZAP Scanner Commands
 // ============================================
@@ -549,7 +478,6 @@ program
           { name: '🌐 Subdomain Discovery (crt.sh)', value: 'subdomains' },
           { name: '🔍 Shodan IP Scan', value: 'shodan' },
           { name: '🛡️  VirusTotal Domain Analysis', value: 'virustotal' },
-          { name: '📧 HaveIBeenPwned Email Check', value: 'hibp' },
           { name: '⚡ ZAP Security Scan', value: 'zap' },
           { name: '❌ Exit', value: 'exit' }
         ]
@@ -584,16 +512,6 @@ program
         }
       ]);
       target = ipAnswer.ip;
-    } else if (answers.scanType === 'hibp') {
-      const emailAnswer = await inquirer.prompt([
-        {
-          type: 'input',
-          name: 'email',
-          message: 'Enter email address:',
-          validate: (input) => input.includes('@') || 'Valid email is required'
-        }
-      ]);
-      target = emailAnswer.email;
     } else if (answers.scanType === 'zap') {
       const urlAnswer = await inquirer.prompt([
         {

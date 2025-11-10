@@ -26,16 +26,12 @@ export const OSINT_KEYS = {
   shodan: process.env.SHODAN_API_KEY || null,
   
   // VirusTotal API Key - Get from https://www.virustotal.com/gui/user/<username>/apikey
-  virustotal: process.env.VIRUSTOTAL_API_KEY || null,
-  
-  // HaveIBeenPwned API Key - Get from https://haveibeenpwned.com/API/Key
-  haveibeenpwned: process.env.HIBP_API_KEY || null
+  virustotal: process.env.VIRUSTOTAL_API_KEY || null
 };
 
 // OSINT Configuration
 export const OSINT_ENABLED = {
   crtsh: true,  // Always enabled (free, no API key required)
   shodan: Boolean(OSINT_KEYS.shodan),
-  virustotal: Boolean(OSINT_KEYS.virustotal),
-  haveibeenpwned: Boolean(OSINT_KEYS.haveibeenpwned)
+  virustotal: Boolean(OSINT_KEYS.virustotal)
 };

@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, Globe, Database, Mail, AlertTriangle, CheckCircle, XCircle, Search, Loader, Filter, Calendar, Award, ExternalLink } from 'lucide-react';
+import { Shield, Globe, Database, AlertTriangle, CheckCircle, XCircle, Search, Loader, Filter, Calendar, Award, ExternalLink } from 'lucide-react';
 
 interface OSINTStatus {
   crtsh: boolean;
   shodan: boolean;
   virustotal: boolean;
-  hibp: boolean;
 }
 
 interface SubdomainEntry {
@@ -231,16 +230,6 @@ interface VirusTotalResult {
   };
 }
 
-interface HaveIBeenPwnedResult {
-  success: boolean;
-  source: string;
-  error?: string;
-  email: string;
-  breached: boolean;
-  count: number;
-  breaches: any[];
-}
-
 const OSINTDashboard: React.FC = () => {
   // Helper function to safely format dates
   const formatDate = (dateString: string | null | undefined, format: 'date' | 'datetime' = 'datetime'): string => {
@@ -258,7 +247,6 @@ const OSINTDashboard: React.FC = () => {
     crtsh: false,
     shodan: false,
     virustotal: false,
-    hibp: false,
   });
   const [loading, setLoading] = useState(false);
   
@@ -271,10 +259,9 @@ const OSINTDashboard: React.FC = () => {
   const [subdomainResult, setSubdomainResult] = useState<SubdomainResult | null>(null);
   const [shodanResult, setShodanResult] = useState<ShodanResult | null>(null);
   const [virusTotalResult, setVirusTotalResult] = useState<VirusTotalResult | null>(null);
-  const [hibpResult, setHibpResult] = useState<HaveIBeenPwnedResult | null>(null);
   
   // Active tab state
-  const [activeTab, setActiveTab] = useState<'subdomains' | 'shodan' | 'virustotal' | 'hibp' | 'comprehensive'>('subdomains');
+  const [activeTab, setActiveTab] = useState<'subdomains' | 'shodan' | 'virustotal' | 'comprehensive'>('subdomains');
   
   // Filter states for subdomain discovery
   const [showExpiredOnly, setShowExpiredOnly] = useState(false);
@@ -379,36 +366,9 @@ const OSINTDashboard: React.FC = () => {
     }
   };
 
-  const queryHIBP = async () => {
-    if (!email.trim()) {
-      alert('Please enter an email address');
-      return;
-    }
-    
-    setLoading(true);
-    setHibpResult(null);
-    
-    try {
-      const response = await fetch('http://localhost:3001/api/osint/hibp', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      });
-      const data = await response.json();
-      setHibpResult(data);
-    } catch (error) {
-      console.error('HIBP query failed:', error);
-      alert('Failed to query HaveIBeenPwned. Check console for details.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const performComprehensiveScan = async () => {
-    if (!domain.trim() && !ipAddress.trim() && !email.trim()) {
-      alert('Please enter at least one target (domain, IP, or email)');
+    if (!domain.trim() && !ipAddress.trim()) {
+      alert('Please enter at least one target (domain or IP)');
       return;
     }
     
@@ -416,13 +376,11 @@ const OSINTDashboard: React.FC = () => {
     setSubdomainResult(null);
     setShodanResult(null);
     setVirusTotalResult(null);
-    setHibpResult(null);
     
     try {
       const target: any = {};
       if (domain.trim()) target.domain = domain;
       if (ipAddress.trim()) target.ip = ipAddress;
-      if (email.trim()) target.emails = [email];
       
       const response = await fetch('http://localhost:3001/api/osint/scan', {
         method: 'POST',
@@ -437,7 +395,6 @@ const OSINTDashboard: React.FC = () => {
       if (data.results.subdomains) setSubdomainResult(data.results.subdomains);
       if (data.results.shodan) setShodanResult(data.results.shodan);
       if (data.results.virustotal) setVirusTotalResult(data.results.virustotal);
-      if (data.results.breaches) setHibpResult(data.results.breaches);
       
     } catch (error) {
       console.error('Comprehensive scan failed:', error);
@@ -461,7 +418,7 @@ const OSINTDashboard: React.FC = () => {
         </div>
 
         {/* Status Indicators */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           <div className={`p-4 rounded-lg border ${osintStatus.crtsh ? 'border-neon-green/50 bg-neon-green/5' : 'border-red-500/50 bg-red-500/5'}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -506,21 +463,6 @@ const OSINTDashboard: React.FC = () => {
             </div>
             <p className="text-xs text-gray-500 mt-2">Domain Reputation</p>
           </div>
-
-          <div className={`p-4 rounded-lg border ${osintStatus.hibp ? 'border-neon-green/50 bg-neon-green/5' : 'border-yellow-500/50 bg-yellow-500/5'}`}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Mail className="w-5 h-5 text-neon-green" />
-                <span className="font-semibold">HIBP</span>
-              </div>
-              {osintStatus.hibp ? (
-                <CheckCircle className="w-5 h-5 text-neon-green" />
-              ) : (
-                <AlertTriangle className="w-5 h-5 text-yellow-500" />
-              )}
-            </div>
-            <p className="text-xs text-gray-500 mt-2">Breach Detection</p>
-          </div>
         </div>
 
         {/* Tab Navigation */}
@@ -554,16 +496,6 @@ const OSINTDashboard: React.FC = () => {
             }`}
           >
             VirusTotal Check
-          </button>
-          <button
-            onClick={() => setActiveTab('hibp')}
-            className={`px-4 py-2 rounded-lg transition-all ${
-              activeTab === 'hibp'
-                ? 'bg-neon-green/20 text-neon-green border border-neon-green'
-                : 'bg-gray-900 text-gray-400 border border-gray-800 hover:border-neon-green/50'
-            }`}
-          >
-            Breach Check
           </button>
           <button
             onClick={() => setActiveTab('comprehensive')}
@@ -1911,111 +1843,6 @@ const OSINTDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* HaveIBeenPwned Tab */}
-        {activeTab === 'hibp' && (
-          <div className="space-y-6">
-            <div className="bg-gray-900/50 border border-neon-green/20 rounded-lg p-6">
-              <h2 className="text-2xl font-bold mb-4 text-neon-green">Email Breach Detection</h2>
-              <p className="text-gray-400 mb-6">
-                Check if an email address has been compromised in known data breaches using HaveIBeenPwned.
-                {!osintStatus.hibp && (
-                  <span className="block mt-2 text-yellow-400">⚠️ API key optional but recommended for rate limits</span>
-                )}
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-4 mb-6">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter email address"
-                  className="flex-1 px-4 py-3 bg-black border border-neon-green/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-neon-green"
-                  disabled={loading}
-                  onKeyPress={(e) => e.key === 'Enter' && !loading && queryHIBP()}
-                />
-                <button
-                  onClick={queryHIBP}
-                  disabled={loading}
-                  className="px-6 py-3 bg-neon-green text-black font-semibold rounded-lg hover:bg-neon-green/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap"
-                >
-                  {loading ? (
-                    <>
-                      <Loader className="w-5 h-5 animate-spin" />
-                      <span>Checking...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Search className="w-5 h-5" />
-                      <span>Check</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Loading State */}
-              {loading && activeTab === 'hibp' && (
-                <div className="bg-black/50 border border-neon-green/30 rounded-lg p-12 text-center">
-                  <Loader className="w-12 h-12 text-neon-green animate-spin mx-auto mb-4" />
-                  <p className="text-neon-green font-semibold">Checking for data breaches...</p>
-                  <p className="text-gray-400 text-sm mt-2">Searching HaveIBeenPwned database</p>
-                </div>
-              )}
-
-              {/* Error State */}
-              {hibpResult && !hibpResult.success && !loading && (
-                <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-6">
-                  <div className="flex items-start gap-3">
-                    <AlertTriangle className="w-6 h-6 text-red-400 flex-shrink-0 mt-1" />
-                    <div>
-                      <h4 className="text-red-400 font-bold text-lg mb-2">Query Failed</h4>
-                      <p className="text-red-300">{hibpResult.error || 'Failed to check email. Please verify the email address is valid.'}</p>
-                      <p className="text-gray-400 text-sm mt-2">Source: {hibpResult.source}</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Success State */}
-              {hibpResult && hibpResult.success && !loading && (
-                <div className={`border rounded-lg p-6 ${hibpResult.breached ? 'bg-red-900/20 border-red-500/30' : 'bg-green-900/20 border-green-500/30'}`}>
-                  <h3 className={`text-xl font-bold mb-4 ${hibpResult.breached ? 'text-red-400' : 'text-green-400'}`}>
-                    {hibpResult.breached ? 'Breaches Found!' : 'No Breaches Found'}
-                  </h3>
-                  
-                  {hibpResult.breached ? (
-                    <div className="space-y-4">
-                      <p className="text-red-300">
-                        This email address was found in <strong>{hibpResult.count}</strong> data breach(es).
-                      </p>
-                      
-                      <div className="space-y-3">
-                        {hibpResult.breaches.map((breach: any, index: number) => (
-                          <div key={index} className="bg-black/30 border border-red-500/30 rounded p-4">
-                            <h4 className="text-white font-bold mb-2">{breach.Name}</h4>
-                            <p className="text-gray-400 text-sm mb-2">{breach.Description}</p>
-                            <div className="flex flex-wrap gap-2 text-xs">
-                              <span className="px-2 py-1 bg-red-500/20 rounded text-red-300">
-                                Date: {new Date(breach.BreachDate).toLocaleDateString()}
-                              </span>
-                              <span className="px-2 py-1 bg-red-500/20 rounded text-red-300">
-                                Compromised: {breach.PwnCount?.toLocaleString()} accounts
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-green-300">
-                      Good news! This email address has not been found in any known data breaches.
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
         {/* Comprehensive Scan Tab */}
         {activeTab === 'comprehensive' && (
           <div className="space-y-6">
@@ -2045,18 +1872,6 @@ const OSINTDashboard: React.FC = () => {
                     value={ipAddress}
                     onChange={(e) => setIpAddress(e.target.value)}
                     placeholder="8.8.8.8"
-                    className="w-full px-4 py-3 bg-black border border-neon-green/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-neon-green"
-                    disabled={loading}
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-semibold text-gray-400 mb-2">Email</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="email@example.com"
                     className="w-full px-4 py-3 bg-black border border-neon-green/30 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-neon-green"
                     disabled={loading}
                   />
@@ -2127,19 +1942,6 @@ const OSINTDashboard: React.FC = () => {
                         <span className="text-red-400">Malicious: {virusTotalResult.data.detectionStats.malicious}</span>
                       </div>
                     </div>
-                  </div>
-                )}
-
-                {hibpResult && (
-                  <div className={`border rounded-lg p-6 ${hibpResult.breached ? 'bg-red-900/20 border-red-500/30' : 'bg-green-900/20 border-green-500/30'}`}>
-                    <h3 className={`text-lg font-bold mb-3 ${hibpResult.breached ? 'text-red-400' : 'text-green-400'}`}>
-                      Breach Status
-                    </h3>
-                    <p className={hibpResult.breached ? 'text-red-300' : 'text-green-300'}>
-                      {hibpResult.breached 
-                        ? `Found in ${hibpResult.count} breach(es)` 
-                        : 'No breaches found'}
-                    </p>
                   </div>
                 )}
               </div>

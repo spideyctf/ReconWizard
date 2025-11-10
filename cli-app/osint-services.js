@@ -582,111 +582,14 @@ async function queryVirusTotal(domain, apiKey) {
 }
 
 // ============================================
-// HaveIBeenPwned API
-// OPTIONAL - Requires API key for domain search
-// ============================================
-
-/**
- * Query HaveIBeenPwned for breach information
- * @param {string} email - Email address to check
- * @param {string} apiKey - HIBP API key (optional for some queries)
- * @returns {Promise<Object>} Breach information
- */
-async function queryHaveIBeenPwned(email, apiKey) {
-  return new Promise((resolve) => {
-    const options = {
-      hostname: 'haveibeenpwned.com',
-      path: `/api/v3/breachedaccount/${encodeURIComponent(email)}`,
-      method: 'GET',
-      headers: {
-        'User-Agent': 'ReconWizard/1.0'
-      }
-    };
-
-    if (apiKey) {
-      options.headers['hibp-api-key'] = apiKey;
-    }
-
-    https.get(options, (res) => {
-      let data = '';
-
-      res.on('data', (chunk) => {
-        data += chunk;
-      });
-
-      res.on('end', () => {
-        try {
-          if (res.statusCode === 200) {
-            const breaches = JSON.parse(data);
-            resolve({
-              success: true,
-              source: 'HaveIBeenPwned',
-              email: email,
-              breached: true,
-              count: breaches.length,
-              breaches: breaches.map(breach => ({
-                name: breach.Name,
-                title: breach.Title,
-                domain: breach.Domain,
-                breach_date: breach.BreachDate,
-                added_date: breach.AddedDate,
-                pwn_count: breach.PwnCount,
-                description: breach.Description,
-                data_classes: breach.DataClasses
-              }))
-            });
-          } else if (res.statusCode === 404) {
-            resolve({
-              success: true,
-              source: 'HaveIBeenPwned',
-              email: email,
-              breached: false,
-              count: 0,
-              breaches: []
-            });
-          } else if (res.statusCode === 401) {
-            resolve({
-              success: false,
-              source: 'HaveIBeenPwned',
-              error: 'API key required or invalid',
-              breached: null
-            });
-          } else {
-            resolve({
-              success: false,
-              source: 'HaveIBeenPwned',
-              error: `HTTP ${res.statusCode}`,
-              breached: null
-            });
-          }
-        } catch (error) {
-          resolve({
-            success: false,
-            source: 'HaveIBeenPwned',
-            error: error.message,
-            breached: null
-          });
-        }
-      });
-    }).on('error', (error) => {
-      resolve({
-        success: false,
-        source: 'HaveIBeenPwned',
-        error: error.message,
-        breached: null
-      });
-    });
-  });
-}
-
 // ============================================
 // Comprehensive OSINT Scan
 // ============================================
 
 /**
  * Perform comprehensive OSINT scan using all available sources
- * @param {Object} target - Target information {domain, ip, emails}
- * @param {Object} apiKeys - API keys {shodan, virustotal, haveibeenpwned}
+ * @param {Object} target - Target information {domain, ip}
+ * @param {Object} apiKeys - API keys {shodan, virustotal}
  * @returns {Promise<Object>} Combined OSINT results
  */
 async function performOSINTScan(target, apiKeys = {}) {
@@ -714,19 +617,6 @@ async function performOSINTScan(target, apiKeys = {}) {
     results.sources.virustotal = await queryVirusTotal(target.domain, apiKeys.virustotal);
   }
 
-  // Run HaveIBeenPwned if emails provided
-  if (target.emails && target.emails.length > 0 && apiKeys.haveibeenpwned) {
-    console.log(`[OSINT] Querying HaveIBeenPwned for ${target.emails.length} emails...`);
-    results.sources.haveibeenpwned = [];
-    
-    for (const email of target.emails) {
-      const result = await queryHaveIBeenPwned(email, apiKeys.haveibeenpwned);
-      results.sources.haveibeenpwned.push(result);
-      // Rate limiting - wait 1.5 seconds between requests
-      await new Promise(resolve => setTimeout(resolve, 1500));
-    }
-  }
-
   return results;
 }
 
@@ -734,6 +624,5 @@ export {
   querySubdomainsFromCrtSh,
   queryShodan,
   queryVirusTotal,
-  queryHaveIBeenPwned,
   performOSINTScan
 };

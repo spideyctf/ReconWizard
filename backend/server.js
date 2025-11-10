@@ -931,8 +931,7 @@ app.get('/api/osint/status', (req, res) => {
     sources: {
       crtsh: { enabled: true, requiresKey: false, description: 'Certificate Transparency subdomain discovery' },
       shodan: { enabled: OSINT_ENABLED.shodan, requiresKey: true, description: 'Internet-wide device scanning' },
-      virustotal: { enabled: OSINT_ENABLED.virustotal, requiresKey: true, description: 'Domain reputation analysis' },
-      haveibeenpwned: { enabled: OSINT_ENABLED.haveibeenpwned, requiresKey: true, description: 'Email breach monitoring' }
+      virustotal: { enabled: OSINT_ENABLED.virustotal, requiresKey: true, description: 'Domain reputation analysis' }
     }
   });
 });
@@ -982,25 +981,6 @@ app.get('/api/osint/virustotal/:domain', async (req, res) => {
       });
     }
     const result = await osintServices.queryVirusTotal(domain, OSINT_KEYS.virustotal);
-    res.json(result);
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
-});
-
-/**
- * Query HaveIBeenPwned for email breaches
- */
-app.post('/api/osint/hibp', async (req, res) => {
-  try {
-    const { email } = req.body;
-    if (!email) {
-      return res.status(400).json({ 
-        success: false, 
-        error: 'Email address required' 
-      });
-    }
-    const result = await osintServices.queryHaveIBeenPwned(email, OSINT_KEYS.haveibeenpwned);
     res.json(result);
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -1081,7 +1061,6 @@ async function generateReconWizardResponse(message) {
    - Certificate Transparency (crt.sh) for subdomain discovery
    - Shodan for Internet-connected device scanning
    - VirusTotal for domain/file reputation analysis
-   - HaveIBeenPwned for data breach detection
 
 2. Vulnerability Scanning:
    - OWASP ZAP for web application security testing
@@ -1131,7 +1110,7 @@ Provide a helpful response as ReconWizard AI Assistant:`;
 function generateRuleBasedResponse(message) {
   // OSINT related queries
   if (message.includes('osint') || message.includes('reconnaissance')) {
-    return '🔍 OSINT (Open Source Intelligence) involves gathering information from publicly available sources. ReconWizard supports:\n\n• Certificate Transparency (crt.sh) - Find subdomains\n• Shodan - Discover exposed services and vulnerabilities\n• VirusTotal - Check domain reputation\n• HaveIBeenPwned - Check for data breaches\n\nWhich OSINT source would you like to know more about?';
+    return '🔍 OSINT (Open Source Intelligence) involves gathering information from publicly available sources. ReconWizard supports:\n\n• Certificate Transparency (crt.sh) - Find subdomains\n• Shodan - Discover exposed services and vulnerabilities\n• VirusTotal - Check domain reputation and security analysis\n\nWhich OSINT source would you like to know more about?';
   }
   
   if (message.includes('subdomain') || message.includes('crt.sh')) {
@@ -1146,9 +1125,7 @@ function generateRuleBasedResponse(message) {
     return '🛡️ VirusTotal analyzes domains and files using 90+ security vendors. It shows:\n\n• Malicious/suspicious detections\n• WHOIS information\n• DNS records\n• SSL certificate details\n• Related domains\n\nGreat for checking domain reputation!';
   }
   
-  if (message.includes('breach') || message.includes('haveibeenpwned') || message.includes('hibp')) {
-    return '🔐 HaveIBeenPwned checks if email addresses appear in data breaches. It reveals:\n\n• Which breaches affected the email\n• Breach dates and details\n• Compromised data types\n• Number of affected accounts\n\nAlways check your own email for safety!';
-  }
+
   
   // ZAP/Scanning related queries
   if (message.includes('zap') || message.includes('scan') || message.includes('vulnerability')) {
@@ -1174,7 +1151,7 @@ function generateRuleBasedResponse(message) {
   }
   
   if (message.includes('api key') || message.includes('configuration') || message.includes('setup')) {
-    return '🔑 API Key Configuration:\n\n• Shodan - Get free key at shodan.io\n• VirusTotal - Free tier at virustotal.com\n• HaveIBeenPwned - Optional, for higher rate limits\n• ZAP - Configure in ZAP Tools > Options > API\n\nAdd keys in backend/.env file. Some features work without keys!';
+    return '🔑 API Key Configuration:\n\n• Shodan - Get free key at shodan.io\n• VirusTotal - Free tier at virustotal.com\n• ZAP - Configure in ZAP Tools > Options > API\n\nAdd keys in backend/.env file. Some features work without keys!';
   }
   
   // Help/General
@@ -1191,7 +1168,7 @@ function generateRuleBasedResponse(message) {
   }
   
   // Default response
-  return '🤔 I\'m not sure about that specific question, but I can help you with:\n\n• OSINT tools (Shodan, VirusTotal, crt.sh, HaveIBeenPwned)\n• Vulnerability scanning with ZAP\n• Security best practices\n• Getting started with ReconWizard\n\nTry asking about a specific topic!';
+  return '🤔 I\'m not sure about that specific question, but I can help you with:\n\n• OSINT tools (Shodan, VirusTotal, crt.sh)\n• Vulnerability scanning with ZAP\n• Security best practices\n• Getting started with ReconWizard\n\nTry asking about a specific topic!';
 }
 
 // Start server
@@ -1204,5 +1181,4 @@ app.listen(PORT, () => {
   console.log(`  - crt.sh: ${OSINT_ENABLED.crtsh ? 'ENABLED' : 'DISABLED'}`);
   console.log(`  - Shodan: ${OSINT_ENABLED.shodan ? 'ENABLED' : 'DISABLED (API key not configured)'}`);
   console.log(`  - VirusTotal: ${OSINT_ENABLED.virustotal ? 'ENABLED' : 'DISABLED (API key not configured)'}`);
-  console.log(`  - HaveIBeenPwned: ${OSINT_ENABLED.haveibeenpwned ? 'ENABLED' : 'DISABLED (API key not configured)'}`);
 });

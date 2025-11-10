@@ -10,7 +10,6 @@ A powerful CLI tool for security reconnaissance, combining OSINT intelligence ga
 - **Subdomain Discovery** - Certificate transparency logs (crt.sh)
 - **Shodan Scanner** - Infrastructure & vulnerability scanning
 - **VirusTotal** - Domain reputation & threat intelligence
-- **HaveIBeenPwned** - Email breach detection
 
 ### ⚡ Security Scanning
 - **OWASP ZAP Integration** - Automated security scanning
@@ -33,7 +32,6 @@ Create a `.env` file in the cli-app directory:
 # OSINT API Keys
 SHODAN_API_KEY=your_shodan_api_key_here
 VIRUSTOTAL_API_KEY=your_virustotal_api_key_here
-HIBP_API_KEY=your_hibp_api_key_here
 
 # ZAP Configuration
 ZAP_API_KEY=your_zap_api_key_here
@@ -97,15 +95,6 @@ npm start vt example.com
 npm start vt example.com -o vt-results.json
 ```
 
-#### HaveIBeenPwned Email Check
-```bash
-# Basic usage
-npm start hibp test@example.com
-
-# Save results
-npm start hibp test@example.com -o breach-check.json
-```
-
 #### ZAP Security Scan
 ```bash
 # Check ZAP status
@@ -127,7 +116,6 @@ npm start zap-scan http://testphp.vulnweb.com -o zap-scan.json
 | `subdomains <domain>` | `sub` | Discover subdomains via crt.sh | No |
 | `shodan <ip>` | - | Scan IP with Shodan | Yes |
 | `virustotal <domain>` | `vt` | Analyze domain with VirusTotal | Yes |
-| `hibp <email>` | - | Check email breaches | Optional |
 
 ### ZAP Commands
 
@@ -244,10 +232,6 @@ All commands support JSON export with the `-o` option:
 2. Get API key from https://www.virustotal.com/gui/user/[username]/apikey
 3. Add to `.env` file
 
-### HaveIBeenPwned (Optional)
-1. Purchase API key at https://haveibeenpwned.com/API/Key
-2. Add to `.env` file (optional, rate-limited without key)
-
 ### OWASP ZAP
 1. Install ZAP from https://www.zaproxy.org/download/
 2. Generate API key in ZAP: Tools → Options → API
@@ -265,7 +249,6 @@ All commands support JSON export with the `-o` option:
 - Ensure ZAP API key is correct
 
 ### Rate Limiting
-- HaveIBeenPwned: 1 request per 1.5 seconds without API key
 - VirusTotal: 4 requests per minute (free tier)
 - Shodan: 1 request per second
 

@@ -102,6 +102,95 @@ const NewHero: React.FC = () => {
         </div>
       </div>
 
+      {/* CLI Tool Section */}
+      <div className="mt-16 relative z-10 animate-fade-in-up">
+        <div className="rounded-xl border border-primary/30 bg-black/40 backdrop-blur-sm p-8 shadow-xl shadow-primary/10">
+          <div className="flex flex-col lg:flex-row gap-8 items-center">
+            <div className="flex-1 space-y-4">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30">
+                <span className="text-primary text-sm font-semibold">🖥️ COMMAND LINE INTERFACE</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-white">
+                Also Available as a <span className="text-primary">CLI Tool</span>
+              </h2>
+              <p className="text-gray-300 text-base leading-relaxed">
+                Prefer the terminal? ReconWizard CLI brings all the power of our platform to your command line with interactive mode, automated scanning, and JSON export capabilities.
+              </p>
+              <div className="space-y-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-primary text-xs">✓</span>
+                  </div>
+                  <div>
+                    <p className="text-white font-semibold">Interactive Mode</p>
+                    <p className="text-gray-400 text-sm">Guided workflows for beginners and quick scans</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-primary text-xs">✓</span>
+                  </div>
+                  <div>
+                    <p className="text-white font-semibold">Full OSINT Suite</p>
+                    <p className="text-gray-400 text-sm">Subdomain discovery, Shodan, VirusTotal integration</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-primary text-xs">✓</span>
+                  </div>
+                  <div>
+                    <p className="text-white font-semibold">Automation Ready</p>
+                    <p className="text-gray-400 text-sm">Perfect for CI/CD pipelines and scheduled scans</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="flex-1 w-full">
+              <div className="rounded-lg bg-black border border-primary/20 p-6 font-mono text-sm shadow-2xl">
+                <div className="flex items-center gap-2 mb-4 pb-3 border-b border-primary/20">
+                  <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                  <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                  <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                  <span className="ml-2 text-gray-400 text-xs">ReconWizard CLI</span>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <span className="text-primary">$</span>
+                    <span className="text-gray-300">npm start interactive</span>
+                  </div>
+                  <div className="text-gray-500 pl-4">
+                    <p>? Select scan type:</p>
+                    <p className="text-primary">❯ Subdomain Discovery</p>
+                    <p className="pl-2">Shodan IP Scan</p>
+                    <p className="pl-2">VirusTotal Analysis</p>
+                    <p className="pl-2">ZAP Security Scan</p>
+                  </div>
+                  <div className="mt-4 flex items-start gap-2">
+                    <span className="text-primary">$</span>
+                    <span className="text-gray-300">npm start subdomains example.com</span>
+                  </div>
+                  <div className="text-green-400 pl-4">
+                    <p>✓ Found 42 subdomains</p>
+                    <p>✓ Results saved to output.json</p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-4 text-center">
+                <a 
+                  href="https://github.com/spideyctf/ReconWizard/tree/main/cli-app" 
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-primary hover:text-primary/80 text-sm font-semibold transition-colors"
+                >
+                  View CLI Documentation →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* ReconWizard AI Chatbot Section */}
       <div className="mt-16 relative z-10 animate-fade-in-up">
         <ReconWizardChatbot />

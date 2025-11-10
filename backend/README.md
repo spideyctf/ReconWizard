@@ -8,8 +8,7 @@ Node.js/Express backend server for the ReconWizard platform with OWASP ZAP integ
 - **OSINT Integration**: Multiple intelligence gathering sources
   - Certificate Transparency (crt.sh) - Always enabled
   - Shodan API - Optional
-  - VirusTotal API - Optional  
-  - HaveIBeenPwned API - Optional
+  - VirusTotal API - Optional
 - **RESTful API**: Clean API endpoints for frontend
 - **Real-time Scanning**: Progress tracking and status updates
 
@@ -45,7 +44,6 @@ ZAP_KEY=your_zap_key
 # Optional OSINT API Keys
 SHODAN_API_KEY=your_shodan_key
 VIRUSTOTAL_API_KEY=your_virustotal_key
-HIBP_API_KEY=your_hibp_key
 ```
 
 ### Running the Server
@@ -80,11 +78,6 @@ Server will start on `http://localhost:3001`
 - **Requires API key**
 - Example: `/api/osint/virustotal/example.com`
 
-#### HaveIBeenPwned
-- `POST /api/osint/hibp` - Check if email was in a data breach
-- **API key optional** (recommended for rate limits)
-- Body: `{ "email": "test@example.com" }`
-
 #### Comprehensive Scan
 - `POST /api/osint/scan` - Run all enabled OSINT sources
 - Body:
@@ -92,8 +85,7 @@ Server will start on `http://localhost:3001`
 {
   "target": {
     "domain": "example.com",
-    "ip": "8.8.8.8",
-    "emails": ["admin@example.com"]
+    "ip": "8.8.8.8"
   }
 }
 ```
@@ -115,11 +107,6 @@ Server will start on `http://localhost:3001`
 1. Create account at https://www.virustotal.com/gui/join-us
 2. Get API key from https://www.virustotal.com/gui/user/<username>/apikey
 3. Free tier: 4 requests/minute
-
-### HaveIBeenPwned
-1. Purchase API key at https://haveibeenpwned.com/API/Key
-2. $3.50/month
-3. Not required for basic queries but recommended
 
 ## Response Formats
 
@@ -165,18 +152,6 @@ Server will start on `http://localhost:3001`
 }
 ```
 
-### HaveIBeenPwned Response
-```json
-{
-  "success": true,
-  "source": "HaveIBeenPwned",
-  "email": "test@example.com",
-  "breached": true,
-  "count": 2,
-  "breaches": [...]
-}
-```
-
 ## Development
 
 ### Project Structure
@@ -211,7 +186,6 @@ backend/
 ### Rate limiting
 - Shodan: 1 request/second
 - VirusTotal: 4 requests/minute (free tier)
-- HaveIBeenPwned: 1.5 second delay between requests (enforced by module)
 
 ## License
 

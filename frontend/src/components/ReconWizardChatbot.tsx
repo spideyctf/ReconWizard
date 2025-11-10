@@ -114,7 +114,7 @@ const ReconWizardChatbot: React.FC<ReconWizardChatbotProps> = ({
             </div>
             <div>
               <h3 className="text-white font-bold text-xl">ReconWizard AI Assistant</h3>
-              <p className="text-sm text-gray-400">Powered by Google Gemini Pro</p>
+              <p className="text-sm text-gray-400">Your intelligent security companion</p>
             </div>
           </div>
         </div>

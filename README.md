@@ -36,7 +36,6 @@ Multi-source intelligence gathering with comprehensive data visualization:
 | **crt.sh** | Subdomain discovery via Certificate Transparency | ❌ Not required | ✅ Unlimited |
 | **Shodan** | Internet-connected device & service scanning | ✅ Required | ✅ 100 scans/month |
 | **VirusTotal** | Domain reputation & malware analysis | ✅ Required | ✅ 500 requests/day |
-| **HaveIBeenPwned** | Email breach detection | ⚠️ Optional | ✅ With rate limits |
 
 **Enhanced Features:**
 - � Real-time statistics dashboards
@@ -149,7 +148,7 @@ pbl/
 - 🟢 Node.js 18+ with ES Modules
 - ⚡ Express 4.x (REST API framework)
 - 🤖 Google Generative AI SDK (@google/generative-ai)
-- 🔍 OSINT integrations (Shodan, VirusTotal, HaveIBeenPwned)
+- 🔍 OSINT integrations (Shodan, VirusTotal, crt.sh)
 - 🛡️ OWASP ZAP REST API client
 - 📱 MobSF REST API client
 - 🔐 CORS, dotenv for security
@@ -222,7 +221,6 @@ GOOGLE_AI_API_KEY=your_gemini_api_key_here
 # OSINT Sources
 SHODAN_API_KEY=your_shodan_key_here
 VIRUSTOTAL_API_KEY=your_virustotal_key_here
-HIBP_API_KEY=your_hibp_key_here  # Optional
 
 # Security Scanners
 ZAP_HOST=localhost
@@ -238,7 +236,6 @@ MOBSF_API_KEY=your_mobsf_key_here
 - 🤖 **Gemini AI**: https://makersuite.google.com/app/apikey (Free)
 - 🛰️ **Shodan**: https://account.shodan.io/ (Free tier: 100 scans/month)
 - 🛡️ **VirusTotal**: https://www.virustotal.com/gui/my-apikey (Free tier: 500/day)
-- 📧 **HaveIBeenPwned**: https://haveibeenpwned.com/API/Key (Optional, $3.50/month)
 
 ### Running the Application
 
@@ -340,21 +337,13 @@ Body: { "domain": "example.com" }
 Returns: Reputation, WHOIS, DNS, SSL, detections
 ```
 
-**HaveIBeenPwned Breach Check**
-```http
-POST /api/osint/hibp
-Body: { "email": "test@example.com" }
-Returns: Breaches, compromised data, timeline
-```
-
 **Comprehensive OSINT Scan**
 ```http
 POST /api/osint/scan
 Body: { 
   "target": {
     "domain": "example.com",
-    "ip": "8.8.8.8",
-    "email": "test@example.com"
+    "ip": "8.8.8.8"
   }
 }
 Returns: Aggregated results from all sources
@@ -474,6 +463,11 @@ Returns: List of all scans
 → VirusTotal → WHOIS data, DNS records
 → crt.sh → Certificate transparency logs
 → HaveIBeenPwned → Check client emails
+
+# Reconnaissance phase
+→ Subdomains → Discover attack surface
+→ Shodan → Identify exposed services
+→ VirusTotal → Check domain reputation
 
 # Phase 2: Active Scanning
 → ZAP → Spider + Active scan
@@ -703,7 +697,6 @@ This project is licensed under the **MIT License**.
 - crt.sh (Certificate Transparency)
 - Shodan.io
 - VirusTotal
-- HaveIBeenPwned
 
 **Inspiration:**
 - Reconnaissance frameworks (Recon-ng, theHarvester, Amass)
