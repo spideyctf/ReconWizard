@@ -17,7 +17,7 @@ export const ZAP_URL   = `http://${ZAP_HOST}:${ZAP_PORT}`;
 // MobSF Configuration
 export const MOBSF_HOST = process.env.MOBSF_HOST || 'localhost';
 export const MOBSF_PORT = process.env.MOBSF_PORT || 8000;
-export const MOBSF_API_KEY = process.env.MOBSF_API_KEY || '3e7d2734b513a5c3260fdc58f91747ffc4f9e5da5bd2c3d0bf2696c7deb4aca9';
+export const MOBSF_API_KEY = process.env.MOBSF_API_KEY;
 export const MOBSF_URL = `http://${MOBSF_HOST}:${MOBSF_PORT}`;
 
 // OSINT API Keys (Optional - set via environment variables)
