@@ -48,3 +48,6 @@ Thumbs.db
 
 # Git
 backend/.git/
+
+# Word reports
+*.docx

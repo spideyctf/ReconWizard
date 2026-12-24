@@ -125,12 +125,8 @@ pbl/
 ├── start-servers.sh                  # Unix: Start both servers
 │
 ├── Documentation/                     # 🆕 Comprehensive guides
-│   ├── AI-INTEGRATION-COMPLETE.md    # Gemini AI setup guide
 │   ├── CHATBOT-SETUP-GUIDE.md        # AI assistant configuration
-│   ├── CHATBOT-EMBEDDED-UPDATE.md    # UI integration details
-│   ├── OSINT_SETUP_GUIDE.md          # OSINT API key setup
-│   ├── OSINT_DASHBOARD_SUMMARY.md    # OSINT features overview
-│   └── OSINT_VIRUSTOTAL_ENHANCED.md  # VirusTotal integration details
+│   └── OSINT_SETUP_GUIDE.md          # OSINT API key setup
 │
 └── README.md                         # This file
 ```
@@ -514,7 +510,6 @@ Visit the `/docs` route in the application for comprehensive documentation inclu
 
 ### OSINT Documentation
 - **[OSINT_SETUP_GUIDE.md](OSINT_SETUP_GUIDE.md)** - Complete API key setup guide
-- **[OSINT_DASHBOARD_SUMMARY.md](OSINT_DASHBOARD_SUMMARY.md)** - Feature summary and quick reference
 - **[backend/README.md](backend/README.md)** - Backend API documentation
 
 ## 🔧 Troubleshooting
